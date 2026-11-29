@@ -14,10 +14,10 @@ The recipe is scripts/bioclip/export_onnx.py's: fixed shapes (batch 1), folded
 by onnxruntime's basic optimiser, and references from open_clip in PyTorch
 rather than from the exported ONNX, so the gates check the export as well as Burn.
 
-G is exported in half precision: in single precision its image tower is 7.6 GB,
-more than an 8 GB card holds. A tower still over 2 GB (G's image tower, 3.8 GB)
-keeps its weights in NAME-vision.onnx.data beside the .onnx, since one ONNX file
-holds 2 GB at most.
+G is exported in half precision: in single precision its image tower is 7.6 GB
+of weights alone, which runs an 8 GB card out of memory. A tower still over 2 GB
+(G's image tower, 3.8 GB) keeps its weights in NAME-vision.onnx.data beside the
+.onnx, since one ONNX file holds 2 GB at most.
 """
 
 import shutil

@@ -12,6 +12,7 @@ flex = ["nahpu_burn_support/flex"]
 wgpu = ["nahpu_burn_support/wgpu"]
 metal = ["nahpu_burn_support/metal"]
 vulkan = ["nahpu_burn_support/vulkan"]
+cuda = ["nahpu_burn_support/cuda"]
 
 [dependencies]
 nahpu_embed_core.workspace = true

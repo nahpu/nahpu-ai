@@ -12,9 +12,9 @@
     "salamander": 100,
     "shrew": 100
   },
-  "load_seconds": 2.1340342,
-  "image_ms_median": 191.0191,
-  "image_ms_p95": 198.78199999999998,
+  "load_seconds": 2.326096,
+  "image_ms_median": 143.86669999999998,
+  "image_ms_p95": 151.26590000000002,
   "classes": [
     "shrew",
     "mouse_or_vole",

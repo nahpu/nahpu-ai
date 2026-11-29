@@ -14,7 +14,8 @@ Runtime.
 
 Python is optional: it regenerates test data, exports BioCLIP and PE-Core,
 fetches the NEON test set and runs the clustering analysis (see the
-[README](../README.md)).
+[README](../README.md)). The CUDA toolkit is only for the optional `cuda`
+feature (see [Troubleshooting](#troubleshooting)).
 
 ## First build
 
@@ -99,6 +100,14 @@ clone still compiles. Run `scripts/fetch-model.sh` and rebuild.
 Check you picked the one for your platform: `metal` on macOS, `vulkan` on Linux
 and Windows. `wgpu` picks a backend at runtime and is the fallback when you are
 not sure.
+
+**`--features cuda` does not link on Windows**
+
+`cuda` is optional and for NVIDIA cards only. It needs the CUDA toolkit, with
+`CUDA_PATH` set. Burn's CUDA backend also links a prebuilt LLVM, and that needs
+a recent Visual Studio 2022: with 17.8 the link fails on unresolved `__std_`
+symbols such as `__std_min_4i`, and with 17.14 it links. Update Visual Studio
+or its Build Tools.
 
 **Debug runs feel far too slow**
 

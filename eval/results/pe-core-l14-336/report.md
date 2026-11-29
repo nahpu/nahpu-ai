@@ -2,7 +2,7 @@
 
 - Backend: burn-vulkan
 - Manifest: `../data/neon/manifest.csv`, 700 images
-- Model load 2.13 s; per image (decode + preprocess + embed) median 191 ms, p95 199 ms
+- Model load 2.33 s; per image (decode + preprocess + embed) median 144 ms, p95 151 ms
 
 ## All settings, best macro accuracy first
 

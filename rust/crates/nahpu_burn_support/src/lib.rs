@@ -5,7 +5,9 @@ use anyhow::{Context, Result};
 use burn::prelude::*;
 use burn::tensor::Bytes;
 
-pub const BACKEND_NAME: &str = if cfg!(feature = "metal") {
+pub const BACKEND_NAME: &str = if cfg!(feature = "cuda") {
+    "burn-cuda"
+} else if cfg!(feature = "metal") {
     "burn-metal"
 } else if cfg!(feature = "vulkan") {
     "burn-vulkan"
@@ -18,13 +20,15 @@ pub const BACKEND_NAME: &str = if cfg!(feature = "metal") {
 /// Never `Device::default()`: it picks the highest-priority backend compiled
 /// into Burn, and `BURN_DEVICE` overrides it.
 pub fn selected_device() -> Device {
-    #[cfg(feature = "metal")]
+    #[cfg(feature = "cuda")]
+    return Device::cuda(0);
+    #[cfg(all(feature = "metal", not(feature = "cuda")))]
     return Device::metal(DeviceKind::DefaultDevice);
-    #[cfg(all(feature = "vulkan", not(feature = "metal")))]
+    #[cfg(all(feature = "vulkan", not(any(feature = "cuda", feature = "metal"))))]
     return Device::vulkan(DeviceKind::DefaultDevice);
-    #[cfg(all(feature = "wgpu", not(any(feature = "metal", feature = "vulkan"))))]
+    #[cfg(all(feature = "wgpu", not(any(feature = "cuda", feature = "metal", feature = "vulkan"))))]
     return Device::wgpu(DeviceKind::DefaultDevice);
-    #[cfg(not(any(feature = "metal", feature = "vulkan", feature = "wgpu")))]
+    #[cfg(not(any(feature = "cuda", feature = "metal", feature = "vulkan", feature = "wgpu")))]
     return Device::flex();
 }
 

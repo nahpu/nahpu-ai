@@ -12,6 +12,16 @@ flex = ["burn/flex"]
 wgpu = ["burn/wgpu"]
 metal = ["burn/metal"]
 vulkan = ["burn/vulkan"]
+# NVIDIA only, and needs the CUDA toolkit installed.
+cuda = ["burn/cuda"]
+# Burn's autotune is off: the workspace drops Burn's default features. With it
+# PE-Core took 10 to 33% less time a photo here, and the first photo of every
+# run took 3 to 15 s, up from under 1 s. To turn it on, use these in place of
+# the lines above:
+# wgpu = ["burn/wgpu", "burn/autotune"]
+# metal = ["burn/metal", "burn/autotune"]
+# vulkan = ["burn/vulkan", "burn/autotune"]
+# cuda = ["burn/cuda", "burn/autotune"]
 
 [dependencies]
 anyhow.workspace = true
