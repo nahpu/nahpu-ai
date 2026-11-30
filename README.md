@@ -1,13 +1,10 @@
 # nahpu-ai
 
-Experimental repository for NAHPU's machine learning work. Scratch space: things
-here are tried, measured, and either promoted into `nahpu_api` or written up and
-dropped.
+This is a scratch repository for NAHPU's experimental machine learning features. 
+We evaluate the performance and accuracy of deep learning models for potential uses in the NAHPU app
+and broader biodiversity science projects within NAHPU.
 
-Deep learning runs on [Burn](https://burn.dev), chosen in the Summer 2026
-three-way evaluation of Candle, Burn, and ONNX Runtime on macOS, Windows ARM64,
-and Windows x86. Burn won on portability: NAHPU runs on hardware we do not
-control.
+The current approach leverages [Burn](https://burn.dev), chosen in the Summer 2026.
 
 ## Layout
 
@@ -18,9 +15,6 @@ models/     downloaded weights (gitignored)
 docs/       decisions and guides
 ```
 
-Python experiments (fine-tuning, ONNX export) get a `python/` folder when the
-first one lands.
-
 ## Quick start
 
 ```sh
@@ -28,7 +22,7 @@ cd rust
 cargo run --bin cli        # builds without any model, reports what is available
 ```
 
-That is the check that your toolchain works. To actually run inference you need
+That confirms your toolchain works. To actually run inference, you need
 weights:
 
 ```sh
@@ -64,8 +58,6 @@ python3 -m venv scripts/pe/.venv
 scripts/pe/.venv/bin/pip install -r scripts/pe/requirements.txt
 scripts/pe/.venv/bin/python -I scripts/pe/export_onnx.py
 ```
-
-The other four sizes of PE-Core are exported by name (see [PE-Core](#pe-core)).
 
 `--prompts` picks the prompt templates and `--wording` picks common names, taxon
 names or both. Add `--features metal` on a Mac for about 20x faster images.
@@ -137,7 +129,7 @@ scripts/analysis/.venv/bin/python -I scripts/analysis/cluster.py data/neon/manif
 `cli eval`, which shows each row belongs to the right photo.
 
 Current results: [clustering report](eval/results/clustering/report.md). With
-one nearest labelled photo, BioCLIP gets 97.9%, Nomic 90.3% and jina 85.6%.
+one nearest labeled photo, BioCLIP gets 97.9%, Nomic 90.3% and jina 85.6%.
 All three beat their zero-shot scores. The report also covers the five sizes of
 PE-Core: their folders in `eval/embeddings/` go on the end of the last command.
 
@@ -173,11 +165,11 @@ scripts/pe/.venv/bin/python -I scripts/pe/export_onnx.py pe-core-b16-224
 Then use the `eval` and `embed` commands above with `--model pe-core-b16-224`.
 For `embed`, the best setting is `--prompts specimen --wording both` for T, S
 and B, `--prompts specimen` for L and the default for G. Use a GPU backend: on
-Vulkan with an RTX 4070, T to L take 60 to 190 ms a photo.
+Vulkan with an RTX 4070, T to L takes 60 to 190 ms a photo.
 
 G is exported in half precision. In single precision its image tower is 7.6 GB,
 more than an 8 GB card holds. In half precision it is 3.8 GB and takes about
-540 ms a photo on the same GPU. Layer normalisation stays in single precision,
+540 ms a photo on the same GPU. Layer normalization stays in single precision,
 because in half precision Burn returns NaN for it.
 
 `scripts/pe/eval_pytorch.py` scores a size in PyTorch, to check a Burn run
@@ -193,13 +185,13 @@ python3 scripts/pe/compare_with_burn.py eval/results/pe-core-l14-336 \
     eval/results/pe-core-l14-336-pytorch
 ```
 
-For every size the two agree on 97.3% or more of predictions in every setting.
+For every size, the two agree on 97.3% or more of predictions in every setting.
 G runs in half precision in PyTorch too, on a CUDA GPU with 8 GB.
 `pip` installs a CPU build of PyTorch on Windows; for a CUDA one, add
 `--extra-index-url https://download.pytorch.org/whl/cu126 "torch==2.14.1+cu126"`
 to the `pip install` above.
 
-Current results, on the 700 NEON photos with centre-crop. Zero-shot is each
+Current results, on the 700 NEON photos with center-crop. Zero-shot is each
 model's best prompt setting. The other two columns use no text and are from the
 [clustering report](eval/results/clustering/report.md). Genus within a class is
 the mean of the report's seven per-class figures:
@@ -270,7 +262,7 @@ Formats and known limits are in [Setup](docs/setup.md#reading-text).
 ## Backends
 
 CPU is `burn-flex`, pure Rust with SIMD. It needs no system BLAS and no per-OS
-build flags, which is the portability the framework choice rests on.
+build flags, which is what the framework choice rests on for portability.
 
 ```sh
 cargo build                      # burn-flex (default)
@@ -278,7 +270,7 @@ cargo build --features metal     # macOS GPU
 cargo build --features vulkan    # Linux / Windows GPU
 ```
 
-GPU backends are opt-in so a plain build stays light.
+GPU backends are opt-in, so a plain build stays light.
 
 ## Docs
 
