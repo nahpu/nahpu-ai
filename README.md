@@ -164,13 +164,13 @@ scripts/pe/.venv/bin/python -I scripts/pe/export_onnx.py pe-core-b16-224
 
 Then use the `eval` and `embed` commands above with `--model pe-core-b16-224`.
 For `embed`, the best setting is `--prompts specimen --wording both` for T, S
-and B, `--prompts specimen` for L and the default for G. Use a GPU backend: on
-Vulkan with an RTX 4070, T to L takes 60 to 190 ms a photo.
+and B, `--prompts specimen` for L and the default for G. Use a GPU backend and a
+release build; the times are [below](#vulkan-and-cuda).
 
-G is exported in half precision. In single precision its image tower is 7.6 GB,
-more than an 8 GB card holds. In half precision it is 3.8 GB and takes about
-540 ms a photo on the same GPU. Layer normalization stays in single precision,
-because in half precision Burn returns NaN for it.
+G is exported in half precision. In single precision its image tower is 7.6 GB
+of weights alone, which runs an 8 GB card out of memory. In half precision it is
+3.8 GB. Layer normalization stays in single precision, because in half precision
+Burn returns NaN for it, on Vulkan and on CUDA.
 
 `scripts/pe/eval_pytorch.py` scores a size in PyTorch, to check a Burn run
 against. It writes the same files as `cli eval --sweep` and `cli embed`. Score
@@ -209,6 +209,29 @@ the mean of the report's seven per-class figures:
 
 L is the smallest size that beats BioCLIP on every column. B has a vision tower
 the size of BioCLIP's and is ahead of it on zero-shot only.
+
+### Vulkan and CUDA
+
+The sweeps above ran on Vulkan. The same sweeps on Burn's CUDA backend, with
+`--features cuda`, are in the folders ending in `-cuda`, for example
+[PE-Core-L](eval/results/pe-core-l14-336-cuda/report.md). The two backends agree
+on 99.0% or more of predictions in every setting of every size.
+
+Milliseconds a photo, with decoding and resizing, in release builds on a laptop
+RTX 4070:
+
+| Model | Burn on Vulkan | Burn on CUDA | PyTorch on CUDA |
+|---|---|---|---|
+| PE-Core-T | 19 | 13 | 13 |
+| PE-Core-S | 29 | 16 | 12 |
+| PE-Core-B | 33 | 15 | 10 |
+| PE-Core-L | 144 | 76 | 66 |
+| PE-Core-G, half precision | 440 | 417 | 153 |
+
+Each figure is the median over the 700 photos in the fastest of the runs made:
+at least three for Burn, two for PyTorch. A repeat run can be up to half as slow
+again, and the reports hold one sweep each, so their times differ from these.
+A debug build is slower still: 191 ms for L on Vulkan.
 
 ## Crates
 
@@ -268,9 +291,12 @@ build flags, which is what the framework choice rests on for portability.
 cargo build                      # burn-flex (default)
 cargo build --features metal     # macOS GPU
 cargo build --features vulkan    # Linux / Windows GPU
+cargo build --features cuda      # NVIDIA GPU, needs the CUDA toolkit
 ```
 
-GPU backends are opt-in, so a plain build stays light.
+GPU backends are opt-in, so a plain build stays light. `cuda` is there to
+measure against: it runs on NVIDIA cards only and has more to install (see
+[Setup](docs/setup.md#troubleshooting)).
 
 ## Docs
 

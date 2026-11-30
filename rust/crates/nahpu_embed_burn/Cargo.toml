@@ -12,6 +12,7 @@ flex = ["nahpu_burn_support/flex"]
 wgpu = ["nahpu_burn_support/wgpu"]
 metal = ["nahpu_burn_support/metal"]
 vulkan = ["nahpu_burn_support/vulkan"]
+cuda = ["nahpu_burn_support/cuda"]
 
 [dependencies]
 nahpu_embed_core.workspace = true
@@ -19,7 +20,10 @@ nahpu_burn_support.workspace = true
 anyhow.workspace = true
 burn.workspace = true
 burn-store = "0.22.0"
-tokenizers = "0.21"
+# Without `esaxx_fast`: it is only for training tokenizers, and its C++ is built
+# against the static C runtime, which does not link with the CUDA backend's LLVM
+# on Windows.
+tokenizers = { version = "0.21", default-features = false, features = ["onig", "progressbar"] }
 image.workspace = true
 
 [build-dependencies]
